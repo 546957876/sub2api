@@ -134,7 +134,14 @@
             @sort="handleSort"
             @userClick="handleUserClick"
             @ipGeoBatchFailed="handleIpGeoBatchFailed"
-          />
+          >
+            <template v-if="customUsageCacheIndicator" #cache-extra="{ row }">
+              <component :is="customUsageCacheIndicator" :row="row" />
+            </template>
+            <template v-if="customUsageCacheIndicator" #token-details-extra="{ row }">
+              <component :is="customUsageCacheIndicator" :row="row" detail />
+            </template>
+          </UsageTable>
           <Pagination v-if="pagination.total > 0" :page="pagination.page" :total="pagination.total" :page-size="pagination.page_size" @update:page="handlePageChange" @update:pageSize="handlePageSizeChange" />
         </div>
         <div v-show="activeTab === 'errors'" class="overflow-hidden rounded-b-2xl">
@@ -206,8 +213,10 @@ import ModelDistributionChart from '@/components/charts/ModelDistributionChart.v
 import EndpointDistributionChart from '@/components/charts/EndpointDistributionChart.vue'
 import Icon from '@/components/icons/Icon.vue'
 import type { AdminUsageLog, TrendDataPoint, ModelStat, GroupStat, EndpointStat, AdminUser } from '@/types'; import type { AdminUsageStatsResponse, AdminUsageQueryParams } from '@/api/admin/usage'
+import { getCustomUsageCacheIndicator } from '@/custom/active'
 
 const { t } = useI18n()
+const customUsageCacheIndicator = getCustomUsageCacheIndicator()
 const appStore = useAppStore()
 type DistributionMetric = 'tokens' | 'actual_cost'
 type EndpointSource = 'inbound' | 'upstream' | 'path'

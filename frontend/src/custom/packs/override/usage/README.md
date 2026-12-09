@@ -1,7 +1,8 @@
 # Usage cache share
 
-This is a display-only extension for the user `/usage` page. It uses the
-normalized usage-log fields returned by the existing API:
+This is a display-only extension for the user `/usage` and admin `/admin/usage`
+pages. Both use the same component and normalized usage-log fields returned by
+the existing APIs:
 
 `cache_read_tokens / (input_tokens + cache_read_tokens + cache_creation_tokens) * 100`
 
@@ -16,12 +17,13 @@ normalized usage-log fields returned by the existing API:
 ## Upstream sync checks
 
 Keep the upstream page and table. `UsageTable.vue` exposes optional `cache-extra`
-and `token-details-extra` slots; only the user page supplies them, using the
-active custom pack's `usageCacheIndicator`. A pack without that component and
-admin tables keep their upstream display.
+and `token-details-extra` slots; both usage pages supply them, using the active
+custom pack's `usageCacheIndicator`. A pack without that component and other
+table callers without these slots keep their upstream display.
 
-After merging upstream changes to either file, run `usageCacheIntegration.spec.ts`
-and `cacheShare.spec.ts`. The integration check renders the real user page,
-shared table and custom component, so removing either slot or its page wiring
-must not silently drop the feature. If upstream adds its own equivalent, compare
-the calculation contract before removing this extension to avoid duplicate UI.
+After merging upstream changes to either page or the table, run
+`usageCacheIntegration.spec.ts` and `cacheShare.spec.ts`. The integration check
+renders both real pages, the shared table and custom component, so removing
+either slot or its page wiring must not silently drop the feature. If upstream
+adds its own equivalent, compare the calculation contract before removing this
+extension to avoid duplicate UI.

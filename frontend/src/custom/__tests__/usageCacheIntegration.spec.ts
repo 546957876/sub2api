@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import type { Component } from 'vue'
 import UsageView from '@/views/user/UsageView.vue'
+import AdminUsageView from '@/views/admin/UsageView.vue'
 import UsageTable from '@/components/admin/usage/UsageTable.vue'
 import * as custom from '../active'
 import en from '../packs/override/locales/en'
@@ -24,6 +26,24 @@ vi.mock('@/api', () => ({
   keysAPI: { list: vi.fn(async () => ({ items: [], pages: 1 })) },
   userGroupsAPI: { getAvailable: vi.fn(async () => []) },
 }))
+vi.mock('@/api/admin', () => ({
+  adminAPI: {
+    usage: {
+      list: vi.fn(async () => ({ items: rows, total: rows.length })),
+      getStats: vi.fn(async () => ({ endpoints: [], upstream_endpoints: [], endpoint_paths: [] })),
+    },
+    dashboard: {
+      getModelStats: vi.fn(async () => ({ models: [] })),
+      getSnapshotV2: vi.fn(async () => ({ trend: [], groups: [] })),
+    },
+  },
+}))
+vi.mock('@/api/admin/usage', () => ({ adminUsageAPI: { list: vi.fn() } }))
+vi.mock('@/api/admin/ops', () => ({ listErrorLogs: vi.fn() }))
+vi.mock('vue-router', async () => ({
+  ...await vi.importActual('vue-router'),
+  useRoute: () => ({ query: {} }),
+}))
 vi.mock('@/stores/app', () => ({
   useAppStore: () => ({ cachedPublicSettings: {}, showError: vi.fn() }),
 }))
@@ -45,24 +65,30 @@ const tableStubs = {
   EmptyState: true, Icon: true, Teleport: true,
 }
 
-function mountUserUsage() {
-  return mount(UsageView, {
+function mountUsage(view: Component) {
+  return mount(view, {
     global: { stubs: {
       ...tableStubs,
       AppLayout: { template: '<div><slot /></div>' },
       Pagination: true, Select: true, DateRangePicker: true, UsageStatsCards: true,
       UserErrorRequestsTable: true, ModelDistributionChart: true, GroupDistributionChart: true,
       EndpointDistributionChart: true, TokenUsageTrend: true,
+      UsageFilters: true, UsageExportProgress: true, UsageCleanupDialog: true,
+      UserBalanceHistoryModal: true, UserTokenRanking: true,
+      OpsErrorLogTable: true, OpsErrorDetailModal: true,
     } },
   })
 }
 
 afterEach(() => vi.restoreAllMocks())
 
-describe('custom cache share integration', () => {
-  it.each(['zh', 'en'] as const)('renders the real user page and token tooltip in %s', async (language) => {
+describe.each([
+  ['user', UsageView],
+  ['admin', AdminUsageView],
+] as const)('custom cache share integration: %s page', (_name, view) => {
+  it.each(['zh', 'en'] as const)('renders the real page and token tooltip in %s', async (language) => {
     locale = language
-    const wrapper = mountUserUsage()
+    const wrapper = mountUsage(view)
     try {
       await flushPromises()
       await vi.waitFor(() => expect(wrapper.findAll('[data-testid="usage-cache-share"]')).toHaveLength(2))
@@ -77,19 +103,23 @@ describe('custom cache share integration', () => {
     }
   })
 
-  it('leaves the user page unchanged when the active pack has no extension', async () => {
+  it('leaves the page unchanged when the active pack has no extension', async () => {
     vi.spyOn(custom, 'getCustomUsageCacheIndicator').mockReturnValue(null)
-    const wrapper = mountUserUsage()
+    const wrapper = mountUsage(view)
     try {
       await flushPromises()
       expect(wrapper.findComponent(UsageTable).props('data')).toHaveLength(3)
       expect(wrapper.find('[data-testid="usage-cache-share"]').exists()).toBe(false)
+      await wrapper.find('.group.relative').trigger('mouseenter')
+      expect(wrapper.find('[data-testid="usage-cache-share-detail"]').exists()).toBe(false)
     } finally {
       wrapper.unmount()
     }
   })
+})
 
-  it('keeps shared admin tables unchanged without extension slots', async () => {
+describe('custom cache share integration: shared table', () => {
+  it('keeps shared tables unchanged without extension slots', async () => {
     const wrapper = mount(UsageTable, {
       props: { data: rows as unknown as import('@/types').AdminUsageLog[], columns: [] },
       global: { stubs: tableStubs },
