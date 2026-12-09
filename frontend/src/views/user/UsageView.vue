@@ -193,7 +193,14 @@
           default-sort-order="desc"
           @sort="handleSort"
           @ipGeoBatchFailed="handleIpGeoBatchFailed"
-        />
+        >
+          <template v-if="customUsageCacheIndicator" #cache-extra="{ row }">
+            <component :is="customUsageCacheIndicator" :row="row" />
+          </template>
+          <template v-if="customUsageCacheIndicator" #token-details-extra="{ row }">
+            <component :is="customUsageCacheIndicator" :row="row" detail />
+          </template>
+        </UsageTable>
 
         <Pagination
           v-if="pagination.total > 0"
@@ -259,8 +266,10 @@ import type {
 } from '@/types'
 import type { Column } from '@/components/common/types'
 import { COMMON_ERROR_STATUS_CODES } from '@/utils/errorBadges'
+import { getCustomUsageCacheIndicator } from '@/custom/active'
 
 const { t } = useI18n()
+const customUsageCacheIndicator = getCustomUsageCacheIndicator()
 const appStore = useAppStore()
 
 type DistributionMetric = 'tokens' | 'actual_cost'

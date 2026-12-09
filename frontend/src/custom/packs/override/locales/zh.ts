@@ -1,5 +1,9 @@
 export default {
   custom: {
+    usage: {
+      cacheShare: '缓存占比',
+      cacheShareHint: '按使用记录计算：缓存读取 ÷（普通输入 + 缓存读取 + 缓存创建），不包含输出。'
+    },
     nav: {
       home: '首页',
       integrationDocs: '接入文档',

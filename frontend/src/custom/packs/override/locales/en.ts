@@ -1,5 +1,9 @@
 export default {
   custom: {
+    usage: {
+      cacheShare: 'Cache share',
+      cacheShareHint: 'Based on usage records: cache read / (uncached input + cache read + cache creation), excluding output.'
+    },
     nav: {
       home: 'Home',
       integrationDocs: 'Documentation',

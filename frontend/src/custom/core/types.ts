@@ -47,5 +47,6 @@ export interface CustomPack {
   navItems?: CustomNavEntry[]
   pageOverrides?: Partial<Record<'home', Component>>
   appOverlays?: Component[]
+  usageCacheIndicator?: Component
   locales?: Partial<Record<CustomLocaleCode, CustomLocaleMessages>>
 }

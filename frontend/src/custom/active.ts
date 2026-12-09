@@ -35,6 +35,10 @@ export function getCustomAppOverlays() {
   return activeCustomPack.appOverlays ?? []
 }
 
+export function getCustomUsageCacheIndicator() {
+  return activeCustomPack.usageCacheIndicator ?? null
+}
+
 export function getCustomLocaleMessages(locale: CustomLocaleCode): CustomLocaleMessages | null {
   return activeCustomPack.locales?.[locale] ?? null
 }

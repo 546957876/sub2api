@@ -33,6 +33,7 @@ const routes: RouteRecordRaw[] = [
 const overridePack: CustomPack = {
   id: 'override',
   displayName: 'Override',
+  usageCacheIndicator: defineAsyncComponent(() => import('./components/UsageCacheShare.vue')),
   routes,
   navItems: [
     {
