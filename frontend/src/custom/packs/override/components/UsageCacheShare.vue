@@ -1,7 +1,7 @@
 <template>
   <div v-if="detail" class="flex items-center justify-between gap-4" data-testid="usage-cache-share-detail">
     <span class="text-gray-400" :title="t('custom.usage.cacheShareHint')">{{ t('custom.usage.cacheShare') }}</span>
-    <span class="font-medium tabular-nums text-sky-400">{{ displayValue }}</span>
+    <span class="font-bold tabular-nums" :class="valueColor">{{ displayValue }}</span>
   </div>
   <span
     v-else
@@ -10,7 +10,7 @@
     data-testid="usage-cache-share"
   >
     <span>{{ t('custom.usage.cacheShare') }}</span>
-    <span class="font-medium tabular-nums">{{ displayValue }}</span>
+    <span class="font-bold tabular-nums" :class="valueColor">{{ displayValue }}</span>
   </span>
 </template>
 
@@ -21,8 +21,14 @@ import { calculateCacheShare, type CacheShareTokens } from '../usage/cacheShare'
 
 const props = defineProps<{ row: CacheShareTokens | null; detail?: boolean }>()
 const { t } = useI18n()
-const displayValue = computed(() => {
-  const share = calculateCacheShare(props.row)
-  return share === null ? '\u2014' : `${share.toFixed(2)}%`
+const percent = computed(() => calculateCacheShare(props.row)?.toFixed(2))
+const displayValue = computed(() => percent.value === undefined ? '\u2014' : `${percent.value}%`)
+const valueColor = computed(() => {
+  // The detail tooltip has a dark background in both themes.
+  if (percent.value === undefined) return props.detail ? 'text-slate-400' : 'text-slate-500 dark:text-slate-400'
+  const value = Number(percent.value)
+  if (value >= 90) return props.detail ? 'text-emerald-400' : 'text-emerald-700 dark:text-emerald-400'
+  if (value >= 80) return props.detail ? 'text-amber-400' : 'text-amber-700 dark:text-amber-400'
+  return props.detail ? 'text-white' : 'text-gray-900 dark:text-white'
 })
 </script>

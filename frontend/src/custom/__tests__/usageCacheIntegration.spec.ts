@@ -4,6 +4,7 @@ import type { Component } from 'vue'
 import UsageView from '@/views/user/UsageView.vue'
 import AdminUsageView from '@/views/admin/UsageView.vue'
 import UsageTable from '@/components/admin/usage/UsageTable.vue'
+import UsageCacheShare from '../packs/override/components/UsageCacheShare.vue'
 import * as custom from '../active'
 import en from '../packs/override/locales/en'
 import zh from '../packs/override/locales/zh'
@@ -81,6 +82,26 @@ function mountUsage(view: Component) {
 }
 
 afterEach(() => vi.restoreAllMocks())
+
+it.each([
+  [79990, '79.99%', 'text-white'],
+  [80000, '80.00%', 'text-amber-400'],
+  [89990, '89.99%', 'text-amber-400'],
+  [89999, '90.00%', 'text-emerald-400'],
+  [90000, '90.00%', 'text-emerald-400'],
+  [null, '\u2014', 'text-slate-400'],
+] as const)('colors the displayed cache share for %s read tokens', async (read, label, color) => {
+  const row = read === null ? null : { input_tokens: 100000 - read, cache_read_tokens: read, cache_creation_tokens: 0 }
+  const wrapper = mount(UsageCacheShare, { props: { row } })
+  try {
+    expect(wrapper.get('.tabular-nums').text()).toBe(label)
+    expect(wrapper.get('.tabular-nums').classes()).toContain(`dark:${color}`)
+    await wrapper.setProps({ detail: true })
+    expect(wrapper.get('.tabular-nums').classes()).toContain(color)
+  } finally {
+    wrapper.unmount()
+  }
+})
 
 describe.each([
   ['user', UsageView],
